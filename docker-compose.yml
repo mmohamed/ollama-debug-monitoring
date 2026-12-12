@@ -1,0 +1,23 @@
+services:
+  monitor:
+    build: .
+    container_name: ollama-monitor
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    environment:
+      TARGET_CONTAINER: ollama
+      DB_PATH: /data/monitor.db
+      BACKFILL: 168h                # initial catch-up (7 days) when no checkpoint
+      GEN_SAMPLES_RETENTION_DAYS: "7"
+      REQUESTS_RETENTION_DAYS: "90"
+      # Reference pricing for the estimated cost ($ / 1M tokens) — also
+      # adjustable live via the ⚙ popover on the dashboard
+      PRICE_INPUT_MTOK: "0.15"
+      PRICE_OUTPUT_MTOK: "0.60"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - monitor-data:/data
+
+volumes:
+  monitor-data:
