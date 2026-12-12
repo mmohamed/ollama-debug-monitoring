@@ -51,6 +51,25 @@ The compose file mounts `/var/run/docker.sock` read-only and exposes port
 host (add the monitor to the same network, or use `network_mode` / a shared
 socket as appropriate).
 
+## Prebuilt image
+
+Every push to `main` and every `v*` tag builds the image and pushes it to the
+GitHub Container Registry (see [.github/workflows/build-image.yml](.github/workflows/build-image.yml)):
+
+```bash
+docker pull ghcr.io/mmohamed/ollama-debug-monitoring:latest
+
+docker run -d --name ollama-monitor \
+  --restart unless-stopped \
+  -p 8090:8090 \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -v ollama-monitor-data:/data \
+  ghcr.io/mmohamed/ollama-debug-monitoring:latest
+```
+
+Replace `mmohamed` with your GitHub owner when forking. Image tags: `latest`
+(default branch), `main`, the git tag (e.g. `v0.1.0`) and the commit SHA.
+
 ## Configuration
 
 Environment variables (see `docker-compose.yml`):
